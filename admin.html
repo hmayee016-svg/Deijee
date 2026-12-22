@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0f172a" />
+<title>deijee Admin</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+<style>
+/* ============================================================
+   VARIABLES & RESET
+============================================================ */
+:root{
+  --primary:#0f766e;
+  --primary-dark:#115e59;
+  --primary-light:#14b8a6;
+  --bg:#f6f7fb;
+  --card:#ffffff;
+  --text:#111827;
+  --muted:#6b7280;
+  --border:#e5e7eb;
+  --success:#16a34a;
+  --danger:#ef4444;
+  --warn:#f59e0b;
+  --sidebar:#0f172a;
+  --sidebar-hover:#1e293b;
+  --radius:16px;
+  --shadow:0 4px 20px rgba(17,24,39,.08);
+  --shadow-lg:0 18px 44px rgba(17,24,39,.16);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+button,input,textarea,select{font-family:inherit}
+a{text-decoration:none;color:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:8px}
+
+/* ============================================================
+   LOGIN SCREEN
+============================================================ */
+.login-screen{
+  position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:20px;
+  background:linear-gradient(135deg,#0f172a 0%,#0f766e 100%);
+}
+.login-card{
+  width:100%;max-width:410px;background:#fff;border-radius:22px;padding:28px 24px;
+  box-shadow:var(--shadow-lg);animation:popIn .35s cubic-bezier(.2,.9,.3,1.15);
+}
+@keyframes popIn{from{opacity:0;transform:translateY(26px) scale(.95)}to{opacity:1;transform:none}}
+.login-brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.login-brand .mark{
+  width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--primary),var(--primary-light));
+  color:#fff;font-size:17px;box-shadow:0 6px 16px rgba(15,118,110,.32);
+}
+.login-brand h2{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.login-brand h2 strong{color:var(--primary)}
+.login-card h1{font-size:20px;font-weight:700;margin-bottom:4px;letter-spacing:-.3px}
+.login-card p.sub{font-size:12.5px;color:var(--muted);margin-bottom:18px}
+
+/* ============================================================
+   FORMS
+============================================================ */
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-bottom:5px}
+.input,textarea.input,select.input{
+  width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:12px;
+  font-size:14px;background:#fafbfc;color:var(--text);transition:.2s;
+}
+.input:focus{
+  outline:0;border-color:var(--primary);background:#fff;
+  box-shadow:0 0 0 3.5px rgba(15,118,110,.13);
+}
+textarea.input{resize:vertical;min-height:90px}
+.form-error{
+  display:none;font-size:12px;color:var(--danger);font-weight:500;
+  background:rgba(239,68,68,.08);padding:9px 12px;border-radius:10px;margin-bottom:12px;
+}
+.form-error.show{display:block}
+
+/* ============================================================
+   BUTTONS
+============================================================ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 18px;border-radius:12px;border:0;cursor:pointer;
+  font-size:13.5px;font-weight:600;transition:transform .18s,filter .18s,box-shadow .18s;
+  min-height:46px;
+}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.65;cursor:not-allowed}
+.btn-primary{
+  background:linear-gradient(135deg,var(--primary),var(--primary-light));
+  color:#fff;box-shadow:0 8px 22px rgba(15,118,110,.3);
+}
+.btn-primary:hover{filter:brightness(1.07)}
+.btn-outline{background:#fff;border:1.5px solid var(--border);color:var(--text)}
+.btn-outline:hover{background:#f8fafc;border-color:#cbd5e1}
+.btn-danger{background:var(--danger);color:#fff;box-shadow:0 8px 22px rgba(239,68,68,.28)}
+.btn-block{width:100%}
+.btn-sm{padding:7px 12px;min-height:34px;font-size:11.5px;border-radius:9px}
+
+/* ============================================================
+   ADMIN SHELL
+============================================================ */
+.admin-shell{display:none;min-height:100vh}
+@media(max-width:899px){
+  body{padding-bottom:78px}
+}
+
+/* Sidebar */
+.sidebar{
+  position:fixed;top:0;left:0;bottom:0;width:240px;
+  background:var(--sidebar);color:#e2e8f0;padding:18px 14px;
+  z-index:1200;display:flex;flex-direction:column;gap:6px;
+  transform:translateX(-100%);transition:transform .3s cubic-bezier(.2,.85,.3,1);
+  overflow-y:auto;
+}
+.sidebar.open{transform:translateX(0)}
+.sidebar .s-brand{
+  display:flex;align-items:center;gap:10px;padding:6px 8px 16px;
+  border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:10px;
+}
+.sidebar .s-brand .mark{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--primary),var(--primary-light));
+  color:#fff;font-size:15px;flex:0 0 auto;
+}
+.sidebar .s-brand .txt{font-size:14.5px;font-weight:700;color:#fff;letter-spacing:-.2px}
+.sidebar .s-brand .txt strong{color:#5eead4}
+.side-link{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:12px;border:0;border-radius:10px;background:transparent;
+  color:#cbd5e1;font-size:13px;font-weight:500;cursor:pointer;text-align:left;
+  transition:background .2s,color .2s;
+}
+.side-link i{width:20px;font-size:14px;color:#94a3b8;text-align:center}
+.side-link:hover{background:var(--sidebar-hover);color:#fff}
+.side-link.active{background:var(--sidebar-hover);color:#fff}
+.side-link.active i{color:#2dd4bf}
+.side-link.danger{color:#fca5a5}
+.side-link.danger i{color:#fca5a5}
+.sidebar .spacer{flex:1}
+
+/* Backdrop */
+.sidebar-backdrop{
+  position:fixed;inset:0;z-index:1100;background:rgba(15,23,42,.55);
+  display:none;
+}
+.sidebar-backdrop.show{display:block}
+
+/* Main */
+.main{min-height:100vh;transition:margin-left .3s}
+@media(min-width:900px){
+  .sidebar{transform:none}
+  .sidebar-backdrop{display:none !important}
+  .main{margin-left:240px}
+}
+
+/* Topbar */
+.topbar{
+  position:sticky;top:0;z-index:800;
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;background:rgba(255,255,255,.94);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+}
+.hamburger{
+  width:40px;height:40px;border-radius:11px;border:0;background:#f1f5f9;
+  color:var(--text);font-size:16px;cursor:pointer;display:grid;place-items:center;
+}
+@media(min-width:900px){.hamburger{display:none}}
+.topbar h1{font-size:17px;font-weight:700;letter-spacing:-.3px;flex:1}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.topbar-right .email{
+  font-size:11.5px;color:var(--muted);max-width:180px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+@media(max-width:599px){.topbar-right .email{display:none}}
+
+/* Content */
+.content{padding:18px 16px 28px;max-width:1400px;margin:0 auto}
+.view{display:none;animation:fadeUp .3s ease both}
+.view.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.view-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:16px;flex-wrap:wrap;
+}
+.view-head h2{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.view-head p{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:700px){.stats-grid{grid-template-columns:repeat(4,1fr);gap:16px}}
+.stat-card{
+  background:var(--card);border-radius:var(--radius);padding:18px;
+  box-shadow:var(--shadow);border:1px solid rgba(15,23,42,.04);
+}
+.stat-card .icon{
+  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  font-size:16px;color:#fff;margin-bottom:12px;
+  background:linear-gradient(135deg,var(--primary),var(--primary-light));
+}
+.stat-card .value{font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1}
+.stat-card .label{font-size:11.5px;color:var(--muted);margin-top:5px;font-weight:500}
+
+/* Tables */
+.table-wrap{
+  background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+  overflow-x:auto;border:1px solid var(--border);
+  -webkit-overflow-scrolling:touch;
+}
+table{width:100%;border-collapse:collapse}
+.table-products table{min-width:820px}
+.table-orders table{min-width:1020px}
+.table-slider table{min-width:520px}
+.table-messages table{min-width:760px}
+th,td{
+  padding:12px 14px;text-align:left;font-size:12.5px;
+  border-bottom:1px solid var(--border);vertical-align:top;
+}
+th{
+  background:#f8fafc;font-size:10.5px;text-transform:uppercase;
+  letter-spacing:.5px;color:var(--muted);font-weight:600;white-space:nowrap;
+}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fafbfc}
+.thumb{
+  width:44px;height:44px;border-radius:10px;object-fit:cover;
+  background:#eef2f7;border:1px solid var(--border);
+}
+.cell-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* Status select */
+.status-select{
+  padding:7px 10px;border-radius:9px;border:1.5px solid var(--border);
+  font-size:11.5px;font-weight:600;background:#fff;color:var(--text);
+  cursor:pointer;min-width:120px;
+}
+.status-select:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+
+/* Empty state */
+.empty{
+  padding:52px 20px;text-align:center;color:var(--muted);
+  background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+}
+.empty i{font-size:40px;color:#cbd5e1;margin-bottom:14px;display:block}
+.empty h3{font-size:15px;color:var(--text);margin-bottom:6px;font-weight:600}
+.empty p{font-size:12.5px;line-height:1.6}
+
+/* ============================================================
+   MODALS
+============================================================ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:1500;
+  background:rgba(15,23,42,.58);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+  animation:fadeIn .2s ease;
+}
+.modal-overlay.show{display:flex}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  position:relative;background:#fff;border-radius:20px;width:100%;max-width:460px;
+  max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);
+  animation:popIn .32s cubic-bezier(.2,.9,.3,1.15);
+  -webkit-overflow-scrolling:touch;
+}
+.modal-pad{padding:24px 22px}
+.modal h2{font-size:18px;font-weight:700;margin-bottom:16px;letter-spacing:-.3px}
+.modal-close{
+  position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;
+  border:0;cursor:pointer;background:rgba(255,255,255,.92);color:var(--text);
+  display:grid;place-items:center;font-size:14px;z-index:5;
+  box-shadow:0 3px 12px rgba(0,0,0,.15);transition:.2s;
+}
+.modal-close:hover{transform:rotate(90deg)}
+
+/* Confirm */
+.confirm-modal{padding:24px 22px;max-width:380px;text-align:center}
+.confirm-modal h3{font-size:17px;font-weight:700;margin-bottom:8px}
+.confirm-modal p{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:22px}
+.confirm-actions{display:flex;gap:10px}
+.confirm-actions .btn{flex:1}
+
+/* ============================================================
+   BOTTOM NAV (MOBILE ADMIN)
+============================================================ */
+.admin-bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:1000;
+  height:64px;background:rgba(255,255,255,.97);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-top:1px solid var(--border);
+  display:grid;grid-template-columns:repeat(5,1fr);
+  box-shadow:0 -4px 20px rgba(17,24,39,.06);
+}
+.admin-bottom-nav button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  border:0;background:transparent;color:var(--muted);
+  font-size:10px;font-weight:500;cursor:pointer;padding-top:4px;
+  transition:color .2s,transform .2s;
+}
+.admin-bottom-nav button i{font-size:18px}
+.admin-bottom-nav button.active{color:var(--primary)}
+.admin-bottom-nav button:active{transform:scale(.92)}
+@media(min-width:900px){.admin-bottom-nav{display:none}}
+
+/* ============================================================
+   TOASTS & LOADER
+============================================================ */
+#toastWrap{
+  position:fixed;top:14px;left:0;right:0;z-index:2500;
+  display:flex;flex-direction:column;align-items:center;gap:9px;
+  pointer-events:none;padding:0 16px;
+}
+.toast{
+  display:flex;align-items:center;gap:9px;max-width:420px;
+  background:#111827;color:#fff;padding:12px 18px;border-radius:13px;
+  font-size:12.5px;font-weight:500;box-shadow:var(--shadow-lg);
+  animation:toastIn .32s cubic-bezier(.2,.9,.3,1.2);
+}
+.toast.success{background:#15803d}
+.toast.error{background:#dc2626}
+.toast.info{background:#1e293b}
+@keyframes toastIn{from{opacity:0;transform:translateY(-16px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-14px) scale(.95)}}
+
+.loader-overlay{
+  position:fixed;inset:0;z-index:3000;display:none;place-items:center;
+  background:rgba(255,255,255,.78);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+}
+.loader-overlay.show{display:grid}
+.spinner{
+  width:44px;height:44px;border-radius:50%;
+  border:4px solid #e5e7eb;border-top-color:var(--primary);
+  animation:spin .75s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.no-scroll{overflow:hidden}
+</style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     LOGIN SCREEN
+============================================================ -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      <span class="mark"><i class="fa-solid fa-bag-shopping"></i></span>
+      <h2>dei<strong>jee</strong> Admin</h2>
+    </div>
+    <h1>Admin Login</h1>
+    <p class="sub">Sign in with your Firebase account to manage the store.</p>
+
+    <div class="form-error" id="loginError"></div>
+
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="adminEmail">Email Address</label>
+        <input id="adminEmail" class="input" type="email" placeholder="admin@example.com" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="adminPassword">Password</label>
+        <input id="adminPassword" class="input" type="password" placeholder="••••••••" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="adminLoginBtn">
+        <i class="fa-solid fa-right-to-bracket"></i> Login
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================================
+     ADMIN SHELL
+============================================================ -->
+<div class="admin-shell" id="adminShell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="s-brand">
+      <span class="mark"><i class="fa-solid fa-bag-shopping"></i></span>
+      <span class="txt">dei<strong>jee</strong></span>
+    </div>
+
+    <button class="side-link active" data-view="dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</button>
+    <button class="side-link" data-view="products"><i class="fa-solid fa-box"></i> Products</button>
+    <button class="side-link" data-view="orders"><i class="fa-solid fa-receipt"></i> Orders</button>
+    <button class="side-link" data-view="slider"><i class="fa-solid fa-images"></i> Slider</button>
+    <button class="side-link" data-view="messages"><i class="fa-solid fa-envelope"></i> Messages</button>
+
+    <div class="spacer"></div>
+
+    <button class="side-link danger" id="sideLogout"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+  </aside>
+
+  <!-- Backdrop -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <button class="hamburger" id="hamburger" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+      <h1 id="pageTitle">Dashboard</h1>
+      <div class="topbar-right">
+        <span class="email" id="adminEmailLabel"></span>
+        <button class="btn btn-outline btn-sm" id="logoutBtn">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <section id="dashboard" class="view active">
+        <div class="view-head">
+          <div>
+            <h2>Dashboard</h2>
+            <p>Live overview of your deijee store</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="icon"><i class="fa-solid fa-box"></i></div>
+            <div class="value" id="statProducts">0</div>
+            <div class="label">Total Products</div>
+          </div>
+          <div class="stat-card">
+            <div class="icon" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8)"><i class="fa-solid fa-receipt"></i></div>
+            <div class="value" id="statOrders">0</div>
+            <div class="label">Total Orders</div>
+          </div>
+          <div class="stat-card">
+            <div class="icon" style="background:linear-gradient(135deg,#8b5cf6,#a78bfa)"><i class="fa-solid fa-users"></i></div>
+            <div class="value" id="statUsers">0</div>
+            <div class="label">Total Users</div>
+          </div>
+          <div class="stat-card">
+            <div class="icon" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)"><i class="fa-solid fa-envelope"></i></div>
+            <div class="value" id="statMessages">0</div>
+            <div class="label">Total Messages</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section id="products" class="view">
+        <div class="view-head">
+          <div>
+            <h2>Products</h2>
+            <p>Add, edit or remove products</p>
+          </div>
+          <button class="btn btn-primary" id="addProductBtn">
+            <i class="fa-solid fa-plus"></i> Add Product
+          </button>
+        </div>
+
+        <div class="table-wrap table-products" id="productsTableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Description</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="productsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="empty" id="productsEmpty" style="display:none">
+          <i class="fa-solid fa-box-open"></i>
+          <h3>No products yet</h3>
+          <p>Click “Add Product” to create your first product.</p>
+        </div>
+      </section>
+
+      <!-- ORDERS -->
+      <section id="orders" class="view">
+        <div class="view-head">
+          <div>
+            <h2>Orders</h2>
+            <p>All customer orders across the store</p>
+          </div>
+        </div>
+
+        <div class="table-wrap table-orders" id="ordersTableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer Name</th>
+                <th>Phone Number</th>
+                <th>Email</th>
+                <th>Delivery Address</th>
+                <th>Date</th>
+                <th>Total Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+
+        <div class="empty" id="ordersEmpty" style="display:none">
+          <i class="fa-solid fa-receipt"></i>
+          <h3>No orders yet</h3>
+          <p>Orders placed by customers will appear here.</p>
+        </div>
+      </section>
+
+      <!-- SLIDER -->
+      <section id="slider" class="view">
+        <div class="view-head">
+          <div>
+            <h2>Slider Images</h2>
+            <p>Manage the hero slider on the storefront</p>
+          </div>
+          <button class="btn btn-primary" id="addSliderBtn">
+            <i class="fa-solid fa-plus"></i> Add Image
+          </button>
+        </div>
+
+        <div class="table-wrap table-slider" id="sliderTableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Preview</th>
+                <th>Image URL</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sliderBody"></tbody>
+          </table>
+        </div>
+
+        <div class="empty" id="sliderEmpty" style="display:none">
+          <i class="fa-solid fa-images"></i>
+          <h3>No slider images</h3>
+          <p>Add an image URL to show it on the storefront hero slider.</p>
+        </div>
+      </section>
+
+      <!-- MESSAGES -->
+      <section id="messages" class="view">
+        <div class="view-head">
+          <div>
+            <h2>Messages</h2>
+            <p>Contact form submissions from customers</p>
+          </div>
+        </div>
+
+        <div class="table-wrap table-messages" id="messagesTableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Sender Name</th>
+                <th>Sender Email</th>
+                <th>Message</th>
+              </tr>
+            </thead>
+            <tbody id="messagesBody"></tbody>
+          </table>
+        </div>
+
+        <div class="empty" id="messagesEmpty" style="display:none">
+          <i class="fa-solid fa-envelope-open"></i>
+          <h3>No messages yet</h3>
+          <p>Messages sent through the contact form will appear here.</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     BOTTOM NAV (MOBILE ADMIN)
+============================================================ -->
+<nav class="admin-bottom-nav" id="adminBottomNav" style="display:none">
+  <button data-view="dashboard"><i class="fa-solid fa-chart-pie"></i><span>Dashboard</span></button>
+  <button data-view="products"><i class="fa-solid fa-box"></i><span>Products</span></button>
+  <button data-view="orders"><i class="fa-solid fa-receipt"></i><span>Orders</span></button>
+  <button data-view="slider"><i class="fa-solid fa-images"></i><span>Slider</span></button>
+  <button data-view="messages"><i class="fa-solid fa-envelope"></i><span>Messages</span></button>
+</nav>
+
+<!-- ============================================================
+     PRODUCT MODAL
+============================================================ -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal">
+    <button class="modal-close" data-close="productModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    <div class="modal-pad">
+      <h2 id="productModalTitle">Add Product</h2>
+      <form id="productForm" novalidate>
+        <input type="hidden" id="productId" />
+
+        <div class="field">
+          <label for="pName">Product Name</label>
+          <input id="pName" class="input" type="text" placeholder="Product name" required />
+        </div>
+        <div class="field">
+          <label for="pCategory">Category</label>
+          <input id="pCategory" class="input" type="text" placeholder="e.g. Electronics" required />
+        </div>
+        <div class="field">
+          <label for="pPrice">Price (₹)</label>
+          <input id="pPrice" class="input" type="number" min="0" step="0.01" placeholder="100" required />
+        </div>
+        <div class="field">
+          <label for="pDescription">Description</label>
+          <textarea id="pDescription" class="input" placeholder="Product description…"></textarea>
+        </div>
+        <div class="field">
+          <label for="pImageUrl">Image URL</label>
+          <input id="pImageUrl" class="input" type="url" placeholder="https://…" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="productSaveBtn">
+          <i class="fa-solid fa-check"></i> Save Product
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SLIDER MODAL
+============================================================ -->
+<div class="modal-overlay" id="sliderModal">
+  <div class="modal">
+    <button class="modal-close" data-close="sliderModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    <div class="modal-pad">
+      <h2>Add Slider Image</h2>
+      <form id="sliderForm" novalidate>
+        <div class="field">
+          <label for="sImageUrl">Image URL</label>
+          <input id="sImageUrl" class="input" type="url" placeholder="https://…" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="sliderSaveBtn">
+          <i class="fa-solid fa-check"></i> Add Image
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     CONFIRM MODAL
+============================================================ -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal confirm-modal">
+    <h3 id="confirmTitle">Please confirm</h3>
+    <p id="confirmMsg"></p>
+    <div class="confirm-actions">
+      <button class="btn btn-outline" id="confirmCancel">Cancel</button>
+      <button class="btn btn-danger" id="confirmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TOASTS + LOADER
+============================================================ -->
+<div id="toastWrap"></div>
+<div class="loader-overlay" id="loader"><div class="spinner"></div></div>
+
+<!-- ============================================================
+     ADMIN SCRIPT
+============================================================ -->
+<script type="module">
+/* ------------------------------------------------------------
+   FIREBASE IMPORTS
+------------------------------------------------------------ */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut
+} from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+import {
+  getDatabase, ref, set, push, update, remove, onValue
+} from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+/* ------------------------------------------------------------
+   FIREBASE CONFIG — deijee
+------------------------------------------------------------ */
+const firebaseConfig = {
+  apiKey: "AIzaSyA5hdYjBnx1CP3DfBDaGDu_PFNTXqSs9fw",
+  authDomain: "deijee.firebaseapp.com",
+  databaseURL: "https://deijee-default-rtdb.firebaseio.com",
+  projectId: "deijee",
+  storageBucket: "deijee.firebasestorage.app",
+  messagingSenderId: "952257276247",
+  appId: "1:952257276247:web:ad28b219440d76c273b612"
+};
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getDatabase(app);
+
+/* ------------------------------------------------------------
+   HELPERS
+------------------------------------------------------------ */
+const $  = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+window.__PH__ = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='%23eef2f7'/><text x='50%25' y='50%25' font-family='sans-serif' font-size='18' font-weight='700' fill='%239ca3af' text-anchor='middle' dominant-baseline='middle'>deijee</text></svg>";
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
+function money(n) {
+  return "₹" + Number(n || 0).toLocaleString("en-IN");
+}
+function fmtDate(ts) {
+  if (!ts) return "—";
+  const d = new Date(Number(ts));
+  if (isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) +
+         " • " + d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+}
+
+/* ------------------------------------------------------------
+   TOASTS / LOADER / CONFIRM
+------------------------------------------------------------ */
+function toast(msg, type = "info") {
+  const wrap = $("#toastWrap");
+  if (!wrap) return;
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  const icon = type === "success" ? "fa-circle-check"
+             : type === "error"   ? "fa-circle-exclamation"
+             : "fa-circle-info";
+  el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${esc(msg)}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.style.animation = "toastOut .3s forwards";
+    setTimeout(() => el.remove(), 320);
+  }, 2600);
+}
+
+let loaderCount = 0;
+function showLoader() { loaderCount++; $("#loader").classList.add("show"); }
+function hideLoader() {
+  loaderCount = Math.max(0, loaderCount - 1);
+  if (loaderCount === 0) $("#loader").classList.remove("show");
+}
+
+let confirmResolver = null;
+function confirmDialog(message, title = "Please confirm") {
+  $("#confirmTitle").textContent = title;
+  $("#confirmMsg").textContent = message;
+  $("#confirmModal").classList.add("show");
+  return new Promise(resolve => { confirmResolver = resolve; });
+}
+$("#confirmOk").addEventListener("click", () => {
+  $("#confirmModal").classList.remove("show");
+  if (confirmResolver) { confirmResolver(true); confirmResolver = null; }
+});
+$("#confirmCancel").addEventListener("click", () => {
+  $("#confirmModal").classList.remove("show");
+  if (confirmResolver) { confirmResolver(false); confirmResolver = null; }
+});
+
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add("show");
+  document.body.classList.add("no-scroll");
+}
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove("show");
+  if (!$$(".modal-overlay.show").length) document.body.classList.remove("no-scroll");
+}
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-close]");
+  if (btn) closeModal(btn.dataset.close);
+  if (e.target.classList && e.target.classList.contains("modal-overlay")) {
+    e.target.classList.remove("show");
+    if (!$$(".modal-overlay.show").length) document.body.classList.remove("no-scroll");
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    $$(".modal-overlay.show").forEach(m => m.classList.remove("show"));
+    document.body.classList.remove("no-scroll");
+    closeSidebar();
+  }
+});
+
+/* ------------------------------------------------------------
+   STATE
+------------------------------------------------------------ */
+let products = [];
+let orders   = [];
+let users    = {};
+let messages = [];
+let slider   = [];
+let unsubs   = [];
+
+const VIEWS = ["dashboard", "products", "orders", "slider", "messages"];
+
+function cleanup() {
+  unsubs.forEach(fn => { try { fn(); } catch (_) {} });
+  unsubs = [];
+}
+
+/* ------------------------------------------------------------
+   AUTH
+------------------------------------------------------------ */
+function authError(err) {
+  const code = err && err.code ? err.code : "";
+  const map = {
+    "auth/invalid-email": "Please enter a valid email address.",
+    "auth/user-disabled": "This account has been disabled.",
+    "auth/user-not-found": "No account found with this email.",
+    "auth/wrong-password": "Incorrect password. Please try again.",
+    "auth/invalid-credential": "Invalid email or password. Please try again.",
+    "auth/invalid-login-credentials": "Invalid email or password. Please try again.",
+    "auth/too-many-requests": "Too many attempts. Please try again later.",
+    "auth/network-request-failed": "Network error. Please check your connection.",
+    "auth/missing-password": "Please enter your password."
+  };
+  return map[code] || (err && err.message) || "Login failed. Please try again.";
+}
+
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const errEl = $("#loginError");
+  errEl.classList.remove("show");
+
+  const email = $("#adminEmail").value.trim();
+  const pass  = $("#adminPassword").value;
+
+  if (!email || !pass) {
+    errEl.textContent = "Please enter both email and password.";
+    errEl.classList.add("show");
+    return;
+  }
+
+  const btn = $("#adminLoginBtn");
+  const original = btn.innerHTML;
+  try {
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Logging in…`;
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch (err) {
+    errEl.textContent = authError(err);
+    errEl.classList.add("show");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = original;
+  }
+});
+
+async function doLogout() {
+  try {
+    await signOut(auth);
+    toast("Logged out", "success");
+  } catch (err) {
+    toast("Logout failed: " + err.message, "error");
+  }
+}
+$("#logoutBtn").addEventListener("click", doLogout);
+$("#sideLogout").addEventListener("click", doLogout);
+
+onAuthStateChanged(auth, user => {
+  if (user) {
+    $("#loginScreen").style.display = "none";
+    $("#adminShell").style.display = "block";
+    $("#adminBottomNav").style.display = "";
+    $("#adminEmailLabel").textContent = user.email || "";
+
+    const hash = (location.hash || "").replace("#", "");
+    if (!VIEWS.includes(hash)) location.hash = "#dashboard";
+
+    router();
+    loadData();
+  } else {
+    cleanup();
+    $("#loginScreen").style.display = "grid";
+    $("#adminShell").style.display = "none";
+    $("#adminBottomNav").style.display = "none";
+
+    products = [];
+    orders = [];
+    users = {};
+    messages = [];
+    slider = [];
+    updateStats();
+    renderProducts();
+    renderOrders();
+    renderSlider();
+    renderMessages();
+  }
+});
+
+/* ------------------------------------------------------------
+   DATA LISTENERS
+------------------------------------------------------------ */
+function loadData() {
+  cleanup();
+
+  unsubs.push(onValue(ref(db, "products"), snap => {
+    const val = snap.val() || {};
+    products = Object.entries(val).map(([id, p]) => ({
+      id,
+      name:        p.name        || "",
+      category:    p.category    || "",
+      price:       Number(p.price) || 0,
+      description: p.description || "",
+      imageUrl:    p.imageUrl    || ""
+    }));
+    products.sort((a, b) => a.name.localeCompare(b.name));
+    renderProducts();
+    updateStats();
+  }));
+
+  unsubs.push(onValue(ref(db, "orders"), snap => {
+    const val = snap.val() || {};
+    orders = [];
+    Object.entries(val).forEach(([uid, userOrders]) => {
+      Object.entries(userOrders || {}).forEach(([oid, o]) => {
+        orders.push({ ...o, _uid: uid, _oid: oid });
+      });
+    });
+    orders.sort((a, b) => (b.date || 0) - (a.date || 0));
+    renderOrders();
+    updateStats();
+  }));
+
+  unsubs.push(onValue(ref(db, "users"), snap => {
+    users = snap.val() || {};
+    updateStats();
+  }));
+
+  unsubs.push(onValue(ref(db, "messages"), snap => {
+    const val = snap.val() || {};
+    messages = Object.entries(val).map(([id, m]) => ({
+      id,
+      name:    m.name    || "",
+      email:   m.email   || "",
+      message: m.message || "",
+      date:    m.date    || 0
+    }));
+    messages.sort((a, b) => (b.date || 0) - (a.date || 0));
+    renderMessages();
+    updateStats();
+  }));
+
+  unsubs.push(onValue(ref(db, "sliderImages"), snap => {
+    const val = snap.val() || {};
+    slider = Object.entries(val).map(([id, v]) => ({
+      id,
+      url: v.downloadURL || v.url || ""
+    }));
+    renderSlider();
+  }));
+}
+
+/* ------------------------------------------------------------
+   STATS
+------------------------------------------------------------ */
+function updateStats() {
+  $("#statProducts").textContent = products.length;
+  $("#statOrders").textContent   = orders.length;
+  $("#statUsers").textContent    = Object.keys(users).length;
+  $("#statMessages").textContent = messages.length;
+}
+
+/* ------------------------------------------------------------
+   ROUTER / SIDEBAR
+------------------------------------------------------------ */
+function router() {
+  const raw  = (location.hash || "").replace("#", "");
+  const view = VIEWS.includes(raw) ? raw : "dashboard";
+
+  VIEWS.forEach(v => {
+    const el = document.getElementById(v);
+    if (el) el.classList.toggle("active", v === view);
+  });
+
+  $$(".side-link[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  $$("#adminBottomNav button").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+
+  const title = view.charAt(0).toUpperCase() + view.slice(1);
+  $("#pageTitle").textContent = title;
+
+  closeSidebar();
+}
+window.addEventListener("hashchange", router);
+
+function openSidebar() {
+  $("#sidebar").classList.add("open");
+  $("#sidebarBackdrop").classList.add("show");
+  document.body.classList.add("no-scroll");
+}
+function closeSidebar() {
+  $("#sidebar").classList.remove("open");
+  $("#sidebarBackdrop").classList.remove("show");
+  if (!$$(".modal-overlay.show").length) document.body.classList.remove("no-scroll");
+}
+$("#hamburger").addEventListener("click", openSidebar);
+$("#sidebarBackdrop").addEventListener("click", closeSidebar);
+
+$$(".side-link[data-view]").forEach(btn => {
+  btn.addEventListener("click", () => { location.hash = "#" + btn.dataset.view; });
+});
+$$("#adminBottomNav button").forEach(btn => {
+  btn.addEventListener("click", () => { location.hash = "#" + btn.dataset.view; });
+});
+
+/* ------------------------------------------------------------
+   PRODUCTS
+------------------------------------------------------------ */
+function renderProducts() {
+  const tbody = $("#productsBody");
+  const wrap  = $("#productsTableWrap");
+  const empty = $("#productsEmpty");
+  if (!tbody || !wrap || !empty) return;
+
+  if (!products.length) {
+    wrap.style.display = "none";
+    empty.style.display = "block";
+    return;
+  }
+  wrap.style.display = "block";
+  empty.style.display = "none";
+
+  tbody.innerHTML = products.map(p => {
+    const desc = (p.description || "").trim();
+    const shortDesc = desc.length > 90 ? desc.slice(0, 90) + "…" : desc || "—";
+    return `
+      <tr>
+        <td>
+          <img class="thumb"
+               src="${esc(p.imageUrl || window.__PH__)}"
+               alt="${esc(p.name)}"
+               onerror="this.onerror=null;this.src=window.__PH__">
+        </td>
+        <td><strong>${esc(p.name)}</strong></td>
+        <td>${esc(p.category || "—")}</td>
+        <td><strong>${money(p.price)}</strong></td>
+        <td style="max-width:240px;color:var(--muted)">${esc(shortDesc)}</td>
+        <td>
+          <div class="cell-actions">
+            <button class="btn btn-outline btn-sm" data-edit-product="${esc(p.id)}">
+              <i class="fa-solid fa-pen"></i> Edit
+            </button>
+            <button class="btn btn-danger btn-sm" data-del-product="${esc(p.id)}">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        </td>
+      </tr>`;
+  }).join("");
+}
+
+function openProductModal(product = null) {
+  $("#productModalTitle").textContent = product ? "Edit Product" : "Add Product";
+  $("#productId").value       = product ? product.id : "";
+  $("#pName").value           = product ? product.name : "";
+  $("#pCategory").value       = product ? product.category : "";
+  $("#pPrice").value          = product ? product.price : "";
+  $("#pDescription").value    = product ? product.description : "";
+  $("#pImageUrl").value       = product ? product.imageUrl : "";
+  openModal("productModal");
+}
+
+$("#addProductBtn").addEventListener("click", () => openProductModal(null));
+
+$("#productForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const id          = $("#productId").value;
+  const name        = $("#pName").value.trim();
+  const category    = $("#pCategory").value.trim();
+  const price       = Number($("#pPrice").value);
+  const description = $("#pDescription").value.trim();
+  const imageUrl    = $("#pImageUrl").value.trim();
+
+  if (!name) { toast("Product name is required", "error"); return; }
+  if (isNaN(price) || price < 0) { toast("Enter a valid price", "error"); return; }
+
+  const data = {
+    name,
+    category,
+    price,
+    description,
+    imageUrl
+  };
+
+  const btn = $("#productSaveBtn");
+  const original = btn.innerHTML;
+
+  try {
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving…`;
+
+    if (id) {
+      await update(ref(db, "products/" + id), data);
+      toast("Product updated", "success");
+    } else {
+      const newRef = push(ref(db, "products"));
+      await set(newRef, data);
+      toast("Product added", "success");
+    }
+
+    closeModal("productModal");
+    $("#productForm").reset();
+    $("#productId").value = "";
+  } catch (err) {
+    toast("Failed to save product: " + err.message, "error");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = original;
+  }
+});
+
+/* ------------------------------------------------------------
+   ORDERS
+------------------------------------------------------------ */
+const STATUSES = ["Pending", "Confirmed", "Preparing", "Shipped", "Delivered", "Cancelled"];
+
+function renderOrders() {
+  const tbody = $("#ordersBody");
+  const wrap  = $("#ordersTableWrap");
+  const empty = $("#ordersEmpty");
+  if (!tbody || !wrap || !empty) return;
+
+  if (!orders.length) {
+    wrap.style.display = "none";
+    empty.style.display = "block";
+    return;
+  }
+  wrap.style.display = "block";
+  empty.style.display = "none";
+
+  tbody.innerHTML = orders.map(o => {
+    const oid = o.orderId || o._oid;
+    return `
+      <tr>
+        <td><strong>#${esc(String(oid).slice(-8).toUpperCase())}</strong></td>
+        <td>${esc(o.username || "—")}</td>
+        <td>${esc(o.phoneNumber || "—")}</td>
+        <td>${esc(o.userEmail || "—")}</td>
+        <td style="max-width:220px">${esc(o.shippingAddress || "—")}</td>
+        <td style="white-space:nowrap">${esc(fmtDate(o.date))}</td>
+        <td><strong>${money(o.totalAmount)}</strong></td>
+        <td>
+          <select class="status-select"
+                  data-uid="${esc(o._uid)}"
+                  data-oid="${esc(o._oid)}">
+            ${STATUSES.map(s => `
+              <option value="${s}" ${s === (o.status || "Pending") ? "selected" : ""}>${s}</option>
+            `).join("")}
+          </select>
+        </td>
+        <td>
+          <button class="btn btn-danger btn-sm"
+                  data-del-order
+                  data-uid="${esc(o._uid)}"
+                  data-oid="${esc(o._oid)}">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </td>
+      </tr>`;
+  }).join("");
+}
+
+/* ------------------------------------------------------------
+   SLIDER
+------------------------------------------------------------ */
+function renderSlider() {
+  const tbody = $("#sliderBody");
+  const wrap  = $("#sliderTableWrap");
+  const empty = $("#sliderEmpty");
+  if (!tbody || !wrap || !empty) return;
+
+  if (!slider.length) {
+    wrap.style.display = "none";
+    empty.style.display = "block";
+    return;
+  }
+  wrap.style.display = "block";
+  empty.style.display = "none";
+
+  tbody.innerHTML = slider.map(s => `
+    <tr>
+      <td>
+        <img class="thumb" style="width:72px;height:48px;border-radius:8px"
+             src="${esc(s.url || window.__PH__)}"
+             alt="Slider image"
+             onerror="this.onerror=null;this.src=window.__PH__">
+      </td>
+      <td style="max-width:360px;word-break:break-all;color:var(--muted)">${esc(s.url || "—")}</td>
+      <td>
+        <button class="btn btn-danger btn-sm" data-del-slider="${esc(s.id)}">
+          <i class="fa-solid fa-trash"></i> Delete
+        </button>
+      </td>
+    </tr>`).join("");
+}
+
+$("#addSliderBtn").addEventListener("click", () => {
+  $("#sliderForm").reset();
+  openModal("sliderModal");
+});
+
+$("#sliderForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const url = $("#sImageUrl").value.trim();
+  if (!url) { toast("Image URL is required", "error"); return; }
+
+  const btn = $("#sliderSaveBtn");
+  const original = btn.innerHTML;
+
+  try {
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Adding…`;
+
+    const newRef = push(ref(db, "sliderImages"));
+    await set(newRef, { downloadURL: url });
+
+    closeModal("sliderModal");
+    $("#sliderForm").reset();
+    toast("Slider image added", "success");
+  } catch (err) {
+    toast("Failed to add image: " + err.message, "error");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = original;
+  }
+});
+
+/* ------------------------------------------------------------
+   MESSAGES
+------------------------------------------------------------ */
+function renderMessages() {
+  const tbody = $("#messagesBody");
+  const wrap  = $("#messagesTableWrap");
+  const empty = $("#messagesEmpty");
+  if (!tbody || !wrap || !empty) return;
+
+  if (!messages.length) {
+    wrap.style.display = "none";
+    empty.style.display = "block";
+    return;
+  }
+  wrap.style.display = "block";
+  empty.style.display = "none";
+
+  tbody.innerHTML = messages.map(m => `
+    <tr>
+      <td style="white-space:nowrap">${esc(fmtDate(m.date))}</td>
+      <td><strong>${esc(m.name || "—")}</strong></td>
+      <td>${esc(m.email || "—")}</td>
+      <td style="max-width:420px">${esc(m.message || "—")}</td>
+    </tr>`).join("");
+}
+
+/* ------------------------------------------------------------
+   EVENT DELEGATION
+------------------------------------------------------------ */
+document.addEventListener("click", async e => {
+  /* Edit product */
+  const edit = e.target.closest("[data-edit-product]");
+  if (edit) {
+    const p = products.find(x => x.id === edit.dataset.editProduct);
+    if (p) openProductModal(p);
+    return;
+  }
+
+  /* Delete product */
+  const delProd = e.target.closest("[data-del-product]");
+  if (delProd) {
+    const id = delProd.dataset.delProduct;
+    const p = products.find(x => x.id === id);
+    const ok = await confirmDialog(
+      `Delete product “${p ? p.name : id}”? This cannot be undone.`,
+      "Delete Product"
+    );
+    if (!ok) return;
+    try {
+      await remove(ref(db, "products/" + id));
+      toast("Product deleted", "success");
+    } catch (err) {
+      toast("Failed to delete: " + err.message, "error");
+    }
+    return;
+  }
+
+  /* Delete order */
+  const delOrder = e.target.closest("[data-del-order]");
+  if (delOrder) {
+    const { uid, oid } = delOrder.dataset;
+    const ok = await confirmDialog(
+      "Permanently delete this order? This cannot be undone.",
+      "Delete Order"
+    );
+    if (!ok) return;
+    try {
+      await remove(ref(db, `orders/${uid}/${oid}`));
+      toast("Order deleted", "success");
+    } catch (err) {
+      toast("Failed to delete order: " + err.message, "error");
+    }
+    return;
+  }
+
+  /* Delete slider image */
+  const delSlider = e.target.closest("[data-del-slider]");
+  if (delSlider) {
+    const id = delSlider.dataset.delSlider;
+    const ok = await confirmDialog(
+      "Delete this slider image? This cannot be undone.",
+      "Delete Slider Image"
+    );
+    if (!ok) return;
+    try {
+      await remove(ref(db, "sliderImages/" + id));
+      toast("Slider image deleted", "success");
+    } catch (err) {
+      toast("Failed to delete image: " + err.message, "error");
+    }
+    return;
+  }
+});
+
+/* Status dropdown change */
+document.addEventListener("change", async e => {
+  const sel = e.target.closest(".status-select");
+  if (!sel) return;
+
+  const { uid, oid } = sel.dataset;
+  const status = sel.value;
+
+  try {
+    await update(ref(db, `orders/${uid}/${oid}`), { status });
+    toast("Order status updated", "success");
+  } catch (err) {
+    toast("Failed to update status: " + err.message, "error");
+  }
+});
+
+/* ------------------------------------------------------------
+   BOOT
+------------------------------------------------------------ */
+(function boot() {
+  if (!location.hash) location.hash = "#dashboard";
+  router();
+})();
+
+</script>
+</body>
+</html>
